@@ -1,8 +1,13 @@
 # PhoenixHeadTracker
-The Phoenix Head Tracker is a program that interfaces with Xreal Air glasses to capture and analyze sensor data using custom version of [AirAPI_Windows.dll](https://github.com/MSmithDev/AirAPI_Windows) to support roll data. By detecting changes in the user's head yaw and pitch and roll, this program can send this data to opentrack over UDP or you can even control the movement of the computer mouse on screen which can be used to play video games that use mouse look feature. You can also use this feature with Nreal Air 3D SBS mode
+The Phoenix Head Tracker port is a program that interfaces with Viture Lumia (Carina) glasses to capture and analyze sensor data. By detecting changes in the user's head yaw and pitch and roll, this program can send this data to opentrack over UDP or you can even control the movement of the computer mouse on screen which can be used to play video games that use mouse look feature.
+This fork is based on [iVideoGameBoss](https://github.com/iVideoGameBoss/PhoenixHeadTracker) code, my respect to him!
+
+## Install
+Download .zip from Releases page, unpack it in folder, run. No installation needed.
+In case you build it yourself, .dll-s from Viture SDK should be copied into the app folder to work correctly.
 
 ## Support
-Hey, I created PhoenixHeadTracker for Xreal Air and would really appreciate your support. I work on this software on my own time for you guys. Thank You!
+I'm port this software from it's original Xreal version, you can still support it's author using link below or ask me for questions and fixes.
 
 [![Buy Me A Coffee](https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&button_colour=BD5FFF&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00)](https://buymeacoffee.com/ivideogameboss)
 
@@ -13,9 +18,9 @@ I worked all day and night on this thing and it was worth it for you all. You wi
 https://user-images.githubusercontent.com/129109589/230780822-298d8527-4deb-4d49-a18e-28d2e3c5ec9b.mp4
 
 # How to use PhoenixHeadTracker
-To connect your Xreal Air glasses to your PC, there are two options available. Firstly, you can use the USB-Type C connector. Alternatively, a goFanco adapter can also be used, which can be obtained from the following Amazon link: [goFanco adapter](https://www.amazon.com/gp/product/B08Y5PBWLQ/ref=ppx_yo_dt_b_asin_title_o03_s00?ie=UTF8&psc=1)
+Connect you glasses directly to you PC USB-C port or using 3-cable adapter (USB-A should be connected as well in this case).
 
-It is important to ensure that your glasses have a direct connection to the PC. Once connected, launch the PhoenixHeadTracker software and click on the 'Connect Xreal Air' option. Please allow a few seconds for the sensors to adjust.
+It is important to ensure that your glasses have a direct connection to the PC. Once connected, launch the PhoenixHeadTracker software and click on the 'Connect' option. Please allow a few seconds for the sensors to adjust.
 
 
 You now have two options for utilizing the head tracking data. Firstly, you can use opentrack, or alternatively, you can click on 'Start Mouse Track'. This will allow you to control the mouse on your screen, enabling you to look around in video games. Here is an example of playing Cyberpunk 2077 with mouse look feature and using a controller at same time. On PC you can play games using a controller, mouse, keyboard. PhoenixHeadTracker and Xreal Air are the perfect match.
@@ -65,22 +70,18 @@ https://user-images.githubusercontent.com/129109589/230751056-9ac0df97-939f-4e08
 
 # Download Latest Release
 
-Phoenixheadtracker https://github.com/iVideoGameBoss/PhoenixHeadTracker/releases
+Phoenixheadtracker https://github.com/T-Troll/PhoenixHeadTracker/releases
 
 Opentrack https://github.com/opentrack/opentrack/releases
 
 # How to build using Visual Studio 22
-PhoenixHeadTracker is based on the AirAPI_Windows.dll :https://github.com/MSmithDev/AirAPI_Windows: You will find the custom version of AirAPI_Windows.dll that supports roll data and also hidapi.dll in the PhoenixHeadTracker/bin/x64/Release/ and or debug folder. These two files are required in order to connect to Xreal Air glasses. The version of AirAPI_Windows.dll included with PhoenixHeadTracker supports roll data. 
-
+PhoenixHeadTracker is based on the Viture SDK.
 
 Once you clone the project, open in Visual Studio 22 by clicking on PhoenixHeadTracker.sln. Make sure you set to build on x64 and debug or release. Then simply click on start.
 
 ![visualstudio22](https://user-images.githubusercontent.com/129109589/228050319-965458a1-af36-466a-8aa7-c45364bc91dd.png)
 
-
-Make sure that both AirAPI_Windows.dll and hidapi.dll are in the debug and release folder. I have included them with project.
-
-![Screenshot 2023-03-27 145335](https://user-images.githubusercontent.com/129109589/228051761-b6afc531-5881-4ea3-b935-c2c07860951e.png)
+After build, copy Viture SDK .dll's into Debug or Release folder under /bin/x64.
 
 # You Can Use Phoenix Head Tracker with Gyro Data from Other Devices 
 
@@ -101,5 +102,5 @@ https://user-images.githubusercontent.com/129109589/230140740-2248b626-169c-4f85
 
 # Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=iVideoGameBoss/PhoenixHeadTracker&type=Date)](https://star-history.com/#iVideoGameBoss/PhoenixHeadTracker&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=T-Troll/PhoenixHeadTracker&type=Date)](https://star-history.com/#T-Troll/PhoenixHeadTracker&Date)
 

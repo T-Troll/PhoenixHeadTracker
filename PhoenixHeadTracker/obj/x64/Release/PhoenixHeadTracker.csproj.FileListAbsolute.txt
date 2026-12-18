@@ -21,3 +21,14 @@ E:\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.cspr
 E:\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.csproj.CoreCompileInputs.cache
 E:\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.exe
 E:\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.pdb
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\bin\x64\Release\PhoenixHeadTracker.exe.config
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\bin\x64\Release\PhoenixHeadTracker.exe
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\bin\x64\Release\PhoenixHeadTracker.pdb
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.csproj.AssemblyReference.cache
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.g.resources
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\Phoenix.Viture.HidApi.resources
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.Properties.Resources.resources
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.csproj.GenerateResource.cache
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.csproj.CoreCompileInputs.cache
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.exe
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Release\PhoenixHeadTracker.pdb
