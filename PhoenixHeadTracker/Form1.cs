@@ -1,13 +1,5 @@
-﻿using System;
-using System.Diagnostics;
-using System.Drawing;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
-using Timer = System.Windows.Forms.Timer;
-using System.Net;
-using System.Net.Sockets;
-using System.Data;
-
+﻿using Phoenix.Viture;
+using System;
 /*
  * PhoenixHeadTracker - A head-tracking application for controlling the mouse cursor for video games
  *
@@ -32,20 +24,375 @@ using System.Data;
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+using System.Collections.Generic;
+using System.Data;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows.Forms;
+using static Phoenix.Viture.HidApi;
+using Timer = System.Windows.Forms.Timer;
+
+namespace Phoenix.Viture
+{
+    internal static class HidApi
+    {
+        const CallingConvention CC = CallingConvention.Cdecl;
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        internal struct HidDeviceInfo
+        {
+            public IntPtr Path;
+            public ushort VendorId;
+            public ushort ProductId;
+            public IntPtr SerialNumber;   // wchar_t*
+            public ushort ReleaseNumber;
+            public IntPtr Manufacturer;
+            public IntPtr Product;
+            public ushort UsagePage;
+            public ushort Usage;
+            public int InterfaceNumber;
+            public IntPtr Next;
+        }
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern IntPtr hid_enumerate(ushort vendorId, ushort productId);
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern void hid_free_enumeration(IntPtr devices);
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern int hid_init();
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern int hid_exit();
+    }
+}
 
 namespace PhoenixHeadTracker
 {
+    // ==================== Logger ====================
 
+    internal static class Logger
+    {
+        private static readonly Stopwatch _clock = Stopwatch.StartNew();
+
+        [Conditional("DEBUG")]
+        public static void Info(string message)
+        {
+            Debug.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [INFO ] {message}");
+        }
+
+        [Conditional("DEBUG")]
+        public static void Warn(string message)
+        {
+            Debug.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [WARN ] {message}");
+        }
+
+        [Conditional("DEBUG")]
+        public static void Error(string message)
+        {
+            Debug.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] [ERROR] {message}");
+        }
+    }
+
+    // ==================== VitureSdk ====================
+
+    internal static class VitureSdk
+    {
+        const string Lib = "glasses.dll";
+        const CallingConvention CC = CallingConvention.Cdecl;
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_create", CallingConvention = CC)]
+        internal static extern IntPtr Create(int productId);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_initialize", CallingConvention = CC)]
+        internal static extern int Initialize(IntPtr h, IntPtr customConfig, IntPtr cacheFileDir);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_start", CallingConvention = CC)]
+        internal static extern int Start(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_stop", CallingConvention = CC)]
+        internal static extern int Stop(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_shutdown", CallingConvention = CC)]
+        internal static extern int Shutdown(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_destroy", CallingConvention = CC)]
+        internal static extern void Destroy(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_get_device_type", CallingConvention = CC)]
+        internal static extern int GetDeviceType(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_set_dof_type_carina", CallingConvention = CC)]
+        internal static extern int SetDofTypeCarina(IntPtr h, int is6dof);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_get_gl_pose_carina", CallingConvention = CC)]
+        internal static extern int GetGlPoseCarina(IntPtr h, float[] pose, double predictTimeSec, int[] status);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_reset_origin_carina", CallingConvention = CC)]
+        internal static extern int ResetOrigin(IntPtr h, float[] pose);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_reset_pose_carina", CallingConvention = CC)]
+        internal static extern int ResetPose(IntPtr h);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_is_product_id_valid", CallingConvention = CC)]
+        internal static extern int IsProductIdValid(int productId);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_get_market_name", CallingConvention = CC)]
+        internal static extern int GetMarketName(int productId, byte[] marketName, ref int length);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_set_log_level", CallingConvention = CC)]
+        internal static extern void SetLogLevel(int level);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        internal delegate void LogHookDelegate(int level, IntPtr tag, IntPtr message);
+
+        [DllImport(Lib, EntryPoint = "xr_device_provider_set_log_hook", CallingConvention = CC)]
+        internal static extern void SetLogHook(LogHookDelegate hook);
+    }
+
+    // ==================== HidApi ====================
+
+    internal static class HidApi
+    {
+        const CallingConvention CC = CallingConvention.Cdecl;
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct HidDeviceInfo
+        {
+            public IntPtr Path;
+            public ushort VendorId;
+            public ushort ProductId;
+            public IntPtr SerialNumber;
+            public ushort ReleaseNumber;
+            public IntPtr Manufacturer;
+            public IntPtr Product;
+            public ushort UsagePage;
+            public ushort Usage;
+            public int InterfaceNumber;
+            public IntPtr Next;
+        }
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern int hid_init();
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern int hid_exit();
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern IntPtr hid_enumerate(ushort vendorId, ushort productId);
+
+        [DllImport("hidapi.dll", CallingConvention = CC)]
+        internal static extern void hid_free_enumeration(IntPtr devices);
+    }
+
+    // ==================== Tracker ====================
+
+    internal static class Tracker
+    {
+        const int VITURE_VID = 0x35CA;
+        const int ERR_NO_DATA = -5;
+
+        static IntPtr _h = IntPtr.Zero;
+        static VitureSdk.LogHookDelegate _logHook;   // держим ссылку, чтобы GC не собрал
+        static readonly float[] _pose = new float[7];
+        static readonly float[] _euler = new float[3];
+        static readonly int[] _statusArr = new int[1];
+
+        // ---------- Подключение ----------
+        internal static bool StartConnection()
+        {
+            if (_h != IntPtr.Zero) return true;
+
+            VitureSdk.SetLogLevel(3);
+            _logHook = (lvl, tag, msg) => Logger.Info(Marshal.PtrToStringAnsi(msg));
+
+            // Ultra (Carina) живёт на 0x1104; hidapi её может не видеть — ставим первой,
+            // найденные HID-компаньоны (типа 0x1102 "Microphone") — следом как fallback
+            var pids = new List<int> { 0x1104 };
+            foreach (int p in FindPids())
+                if (p != 0x1104) pids.Add(p);
+
+            foreach (int pid in pids)
+            {
+                _h = VitureSdk.Create(pid);
+                if (_h == IntPtr.Zero) { Logger.Info($"PID 0x{pid:X4}: create не удался"); continue; }
+
+                string name = GetModelName(pid);
+                int devType = VitureSdk.GetDeviceType(_h);
+                Logger.Info($"PID 0x{pid:X4} ({name}): device type = {devType}");
+
+                if (devType == 2)
+                {
+                    int rc = VitureSdk.SetDofTypeCarina(_h, 0);
+                    if (rc != 0) { DestroySafe(); Logger.Error($"set_dof_type_carina: {ErrorName(rc)}"); continue; }
+
+                    rc = VitureSdk.Initialize(_h, IntPtr.Zero, IntPtr.Zero);
+                    if (rc != 0) { DestroySafe(); Logger.Error($"initialize: {ErrorName(rc)}"); continue; }
+
+                    rc = VitureSdk.Start(_h);
+                    if (rc != 0) { DestroySafe(); Logger.Error($"start: {ErrorName(rc)}"); continue; }
+
+                    Logger.Info($"Подключено: PID 0x{pid:X4} ({name}), 3DoF");
+                    return true;
+                }
+                VitureSdk.Destroy(_h);
+                _h = IntPtr.Zero;
+            }
+            return Fail("Ни один PID не оказался CARINA (type 2)");
+        }
+        static List<int> FindPids()
+        {
+            var result = new List<int>();
+            if (HidApi.hid_init() != 0)
+            {
+                Logger.Error("hid_init не удался");
+                return result;
+            }
+
+            IntPtr head = IntPtr.Zero;
+            try
+            {
+                head = HidApi.hid_enumerate((ushort)VITURE_VID, 0);
+                if (head == IntPtr.Zero)
+                {
+                    Logger.Error("HID-устройств с VID 0x35CA не найдено");
+                    return result;
+                }
+
+                var seen = new HashSet<int>();
+                IntPtr it = head;
+                while (it != IntPtr.Zero)
+                {
+                    HidDeviceInfo info = (HidDeviceInfo)Marshal.PtrToStructure(it, typeof(HidDeviceInfo));
+                    int pid = info.ProductId;
+                    it = info.Next;
+
+                    if (pid == 0 || !seen.Add(pid))
+                        continue;
+
+                    Logger.Info($"PID 0x{pid:X4}: iface={info.InterfaceNumber}, " +
+                                $"usagePage=0x{info.UsagePage:X4}, usage=0x{info.Usage:X4}, " +
+                                $"valid={VitureSdk.IsProductIdValid(pid)}");
+
+                    result.Add(pid);
+                }
+            }
+            finally
+            {
+                if (head != IntPtr.Zero)
+                    HidApi.hid_free_enumeration(head);
+                HidApi.hid_exit();
+            }
+            return result;
+        }
+
+        static string GetModelName(int pid)
+        {
+            var buf = new byte[128];
+            int length = buf.Length;
+            int rc = VitureSdk.GetMarketName(pid, buf, ref length);
+
+            if (rc != 0 || length <= 0)
+                return $"имя недоступно ({ErrorName(rc)})";
+
+            int n = Math.Min(length, buf.Length);
+            int end = Array.IndexOf(buf, (byte)0, 0, n);
+            if (end < 0) end = n;
+
+            return Encoding.UTF8.GetString(buf, 0, end);
+        }
+
+        // ---------- Данные ----------
+
+        /// <summary>Контракт как у AirAPI: массив [yaw, pitch, roll] в градусах.</summary>
+        internal static float[] GetEuler()
+        {
+            if (_h != IntPtr.Zero)
+            {
+                int rc = VitureSdk.GetGlPoseCarina(_h, _pose, 0.0, _statusArr);
+                if (rc == 0 && _statusArr[0] == 0)
+                {
+                    float qw = _pose[3], qx = _pose[4], qy = _pose[5], qz = _pose[6];
+
+                    double n = Math.Sqrt((double)qw * qw + (double)qx * qx + (double)qy * qy + (double)qz * qz);
+                    double W = qw / n, X = qx / n, Y = qy / n, Z = qz / n;
+
+                    // слот 2 — горизонталь: поворот вокруг вертикали (qy). Подтверждено, не трогаем
+                    double yaw = -Math.Atan2(2.0 * (X * Z - W * Y), 1.0 - 2.0 * (Y * Y + Z * Z));
+                    // слот 1 — вертикаль: кивок вокруг оси «ухо-ухо» (qx) — переехал из слота 0
+                    double pitch = -Math.Atan2(2.0 * (W * X - Y * Z), 1.0 - 2.0 * (X * X + Z * Z));
+                    // слот 0 — наклон вокруг продольной оси (qz) — переехал из слота 1
+                    double roll = Math.Atan2(2.0 * (W * Z + X * Y), 1.0 - 2.0 * (Y * Y + Z * Z));
+
+                    _euler[0] = (float)(roll * 180.0 / Math.PI);
+                    _euler[1] = (float)(pitch * 180.0 / Math.PI);
+                    _euler[2] = (float)(yaw * 180.0 / Math.PI);
+                }
+            }
+            return _euler;
+        }
+
+        internal static void Center()
+        {
+            if (_h == IntPtr.Zero) return;
+            if (VitureSdk.GetGlPoseCarina(_h, _pose, 0.0, null) == 0)
+                VitureSdk.ResetOrigin(_h, _pose);
+        }
+
+        internal static void Stop()
+        {
+            if (_h == IntPtr.Zero) return;
+            VitureSdk.Stop(_h);
+            VitureSdk.Shutdown(_h);
+            VitureSdk.Destroy(_h);
+            _h = IntPtr.Zero;
+        }
+
+        // ---------- Служебное ----------
+
+        static void DestroySafe()
+        {
+            if (_h != IntPtr.Zero) { VitureSdk.Destroy(_h); _h = IntPtr.Zero; }
+        }
+
+        static bool Fail(string what) { Logger.Error(what); return false; }
+
+        internal static string ErrorName(int rc)
+        {
+            switch (rc)
+            {
+                case 0: return "SUCCESS";
+                case -1: return "INVALID_PARAM";
+                case -2: return "USB_UNAVAILABLE";
+                case -3: return "USB_EXEC";
+                case -4: return "NOT_SUPPORTED";
+                case -5: return "NO_DATA";
+                case -6: return "DATA_PARSE";
+                case -7: return "DEVICE_REJECTED";
+                case -8: return "CALIB_INIT";
+                case -9: return "SERIAL_FETCH";
+                case -10: return "INVALID_STATE";
+                case -11: return "HANDLE_DESTROYED";
+                default: return $"UNKNOWN({rc})";
+            }
+        }
+    }
     public partial class Form1 : Form
     {
-        [DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int StartConnection();
+        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
+        //public static extern int StartConnection();
 
-        [DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int StopConnection();
+        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
+        //public static extern int StopConnection();
 
-        [DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        public static extern IntPtr GetEuler();
+        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
+        //public static extern IntPtr GetEuler();
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetMessageExtraInfo();
@@ -199,11 +546,11 @@ namespace PhoenixHeadTracker
         private void timer1_Tick(object sender, EventArgs e)
         {
             // Get the Euler angles from an external library and store them in an array
-            ptr = GetEuler(); // Assume that GetEuler() returns a pointer to a float array
-            arr = new float[3];
+            //arr = new float[3];
+            arr = Tracker.GetEuler(); // Assume that GetEuler() returns a pointer to a float array
 
             // Copy the values from the pointer into the array
-            Marshal.Copy(ptr, arr, 0, 3);
+            //Marshal.Copy(ptr, arr, 0, 3);
 
             // Calculate the x, y, and roll values based on screen size and user-defined speeds
             x = (arr[2] * (screenWidthScale * screenWidthScale) / trackBarYawSpeed.Value);
@@ -597,10 +944,10 @@ namespace PhoenixHeadTracker
         private void button2_Click(object sender, EventArgs e)
         {
             // Call the StartConnection method to initiate a connection and store the result in a variable
-            int result = StartConnection();
+            bool result = Tracker.StartConnection();
 
             // Check if the result is equal to 1 to confirm if the connection is successful
-            if (result == 1)
+            if (result)
             {
                 // If the connection is successful, set the text of label2 to "Connected"
                 label2.Text = "Connected";
