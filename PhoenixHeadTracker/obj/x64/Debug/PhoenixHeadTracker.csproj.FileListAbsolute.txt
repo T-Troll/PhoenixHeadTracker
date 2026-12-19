@@ -43,4 +43,4 @@ D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\PhoenixHea
 D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\PhoenixHeadTracker.csproj.CoreCompileInputs.cache
 D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\PhoenixHeadTracker.exe
 D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\PhoenixHeadTracker.pdb
-D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\Phoenix.Viture.HidApi.resources
+D:\work\DevStudio\PhoenixHeadTracker\PhoenixHeadTracker\obj\x64\Debug\PhoenixHeadTracker.Form1.resources
