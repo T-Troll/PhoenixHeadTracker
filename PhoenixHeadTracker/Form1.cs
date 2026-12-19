@@ -40,14 +40,6 @@ namespace PhoenixHeadTracker
 {
     public partial class Form1 : Form
     {
-        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        //public static extern int StartConnection();
-
-        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        //public static extern int StopConnection();
-
-        //[DllImport("AirAPI_Windows", CallingConvention = CallingConvention.Cdecl)]
-        //public static extern IntPtr GetEuler();
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetMessageExtraInfo();

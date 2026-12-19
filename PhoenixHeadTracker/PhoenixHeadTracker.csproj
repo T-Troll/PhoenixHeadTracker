@@ -72,6 +72,9 @@
   <PropertyGroup>
     <StartupObject>PhoenixHeadTracker.Program</StartupObject>
   </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System">
       <HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
@@ -131,6 +134,7 @@
   <ItemGroup>
     <None Include="Resources\imageYaw1.png" />
     <None Include="Resources\imagePitch1.png" />
+    <Content Include="Resources\icon.ico" />
     <Content Include="Resources\imageRoll.png" />
     <None Include="Resources\imageRoll1.png" />
   </ItemGroup>
