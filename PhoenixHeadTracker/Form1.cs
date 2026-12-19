@@ -953,7 +953,7 @@ namespace PhoenixHeadTracker
         static readonly float[] _euler = new float[3];
         static readonly int[] _statusArr = new int[1];
 
-        // ---------- Подключение ----------
+        // ---------- Connection ----------
         internal static bool StartConnection()
         {
             if (_h != IntPtr.Zero) return true;
